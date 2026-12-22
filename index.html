@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КазИнтерКом (KEYCom) — Бизнесті басқару жүйесі</title>
+  <meta name="description" content="КазИнтерКом (KEYCom) тапсырыстар мен клиенттерді басқару порталы — оқу практикасының жобасы" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='21' font-size='13' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EKIC%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- Бүйірлік мәзір -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">KIC</div>
+        <div class="brand-text">
+          <strong>КазИнтерКом</strong>
+          <span>KEYCom • Almaty</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">📊</span> Басты бет
+        </button>
+        <button class="nav-item" data-tab="orders">
+          <span class="nav-icon">📦</span> Тапсырыстар
+        </button>
+        <button class="nav-item" data-tab="clients">
+          <span class="nav-icon">👥</span> Клиенттер
+        </button>
+        <button class="nav-item" data-tab="catalog">
+          <span class="nav-icon">📡</span> Каталог және тарифтер
+        </button>
+        <button class="nav-item" data-tab="calculator">
+          <span class="nav-icon">🧮</span> Калькулятор
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="student-card">
+          <div class="student-label">Өндірістік практика</div>
+          <div class="student-name">Үсен Нұрсая</div>
+          <div class="student-meta">ОП24-3А • Almaty Polytechnic College</div>
+        </div>
+        <button class="btn btn-outline btn-sm full-width" id="resetDemoBtn">
+          🔄 Демо-деректерді қалпына келтіру
+        </button>
+      </div>
+    </aside>
+
+    <!-- Негізгі контент -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Мәзір">☰</button>
+          <div>
+            <h1 id="pageTitle">Басты бет</h1>
+            <p class="subtitle">ТОО «КазИнтерКом» (KEYCom) — Алматы қ., Манас к-сі, 50Б</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-ghost" id="themeToggle" title="Тақырыпты ауыстыру">🌙</button>
+          <button class="btn btn-primary" id="quickNewOrderBtn">+ Жаңа тапсырыс</button>
+        </div>
+      </header>
+
+      <!-- 1. БАСТЫ БЕТ -->
+      <section class="tab-content active" id="tab-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Барлық тапсырыс</div>
+            <div class="kpi-value" id="kpiTotalOrders">0</div>
+            <div class="kpi-hint">Барлық кезең бойынша</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Клиенттер саны</div>
+            <div class="kpi-value" id="kpiTotalClients">0</div>
+            <div class="kpi-hint">Белсенді абоненттер</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Жұмыста</div>
+            <div class="kpi-value accent" id="kpiInProgress">0</div>
+            <div class="kpi-hint">Қосылу үстінде</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Жалпы сома</div>
+            <div class="kpi-value success" id="kpiTotalRevenue">0 ₸</div>
+            <div class="kpi-hint">Бас тартылғандардан басқа</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Айлар бойынша тапсырыс динамикасы</h2>
+              <span class="badge">KZT (₸)</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="ordersChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Соңғы тапсырыстар</h2>
+              <button class="link-btn" data-goto="orders">Барлығы →</button>
+            </div>
+            <div class="recent-list" id="recentOrdersList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ТАПСЫРЫСТАР -->
+      <section class="tab-content" id="tab-orders">
+        <div class="card">
+          <div class="toolbar">
+            <div class="filters">
+              <input type="text" id="orderSearch" class="input" placeholder="Клиент немесе қызмет бойынша іздеу..." />
+              <select id="orderStatusFilter" class="input">
+                <option value="all">Барлық мәртебе</option>
+                <option value="Жаңа">Жаңа</option>
+                <option value="Жұмыста">Жұмыста</option>
+                <option value="Аяқталды">Аяқталды</option>
+                <option value="Бас тартылды">Бас тартылды</option>
+              </select>
+            </div>
+            <div class="actions">
+              <button class="btn btn-outline" id="exportCsvBtn">📥 CSV экспорт</button>
+              <button class="btn btn-primary" id="addOrderBtn">+ Тапсырыс қосу</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Күні</th>
+                  <th>Клиент</th>
+                  <th>Қызмет / Тариф</th>
+                  <th>Саны</th>
+                  <th>Сома (₸)</th>
+                  <th>Мәртебе</th>
+                  <th>Әрекет</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. КЛИЕНТТЕР -->
+      <section class="tab-content" id="tab-clients">
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="clientSearch" class="input" placeholder="Клиент аты немесе телефон..." />
+            <button class="btn btn-primary" id="addClientBtn">+ Клиент қосу</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Аты-жөні / Ұйым</th>
+                  <th>Түрі</th>
+                  <th>Телефон</th>
+                  <th>Мекенжай</th>
+                  <th>Тапсырыстар</th>
+                  <th>Әрекет</th>
+                </tr>
+              </thead>
+              <tbody id="clientsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. КАТАЛОГ -->
+      <section class="tab-content" id="tab-catalog">
+        <div class="toolbar standalone">
+          <p class="muted">КазИнтерКом (KEYCom) негізгі интернет тарифтері мен Wi-Fi жабдықтары</p>
+          <button class="btn btn-primary" id="addCatalogBtn">+ Қызмет қосу</button>
+        </div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </section>
+
+      <!-- 5. КАЛЬКУЛЯТОР -->
+      <section class="tab-content" id="tab-calculator">
+        <div class="calc-grid">
+          <div class="card">
+            <h2>Қосылу құнын есептеу</h2>
+            <div class="form-group">
+              <label for="calcService">Қызмет немесе тариф</label>
+              <select id="calcService" class="input"></select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="calcQty">Саны (ай / нүкте)</label>
+                <input type="number" id="calcQty" class="input" min="1" value="1" />
+              </div>
+              <div class="form-group">
+                <label for="calcExtra">Қосымша шығын (₸)</label>
+                <input type="number" id="calcExtra" class="input" min="0" value="0" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="calcDiscount">Жеңілдік (%)</label>
+              <input type="number" id="calcDiscount" class="input" min="0" max="100" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="calcClient">Клиентті таңдау</label>
+              <select id="calcClient" class="input"></select>
+            </div>
+          </div>
+
+          <div class="card calc-summary">
+            <h2>Есептеу нәтижесі</h2>
+            <div class="summary-line"><span>Базалық сома:</span><strong id="calcBase">0 ₸</strong></div>
+            <div class="summary-line"><span>Қосымша шығын:</span><strong id="calcExtraOut">0 ₸</strong></div>
+            <div class="summary-line"><span>Жеңілдік:</span><strong id="calcDiscountOut">-0 ₸</strong></div>
+            <div class="divider"></div>
+            <div class="summary-total"><span>Барлығы:</span><strong id="calcTotal">0 ₸</strong></div>
+            <button class="btn btn-primary full-width" id="calcCreateOrderBtn">
+              ✅ Осы есеппен тапсырыс құру
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Модальді терезелер -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Жаңа тапсырыс</h3>
+        <button class="close-btn" aria-label="Жабу" data-close="orderModal">✕</button>
+      </div>
+      <form id="orderForm">
+        <div class="form-group">
+          <label for="orderClientInput">Клиент</label>
+          <select id="orderClientInput" class="input" required></select>
+        </div>
+        <div class="form-group">
+          <label for="orderServiceInput">Қызмет / Тариф</label>
+          <select id="orderServiceInput" class="input" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="orderQtyInput">Саны</label>
+            <input type="number" id="orderQtyInput" class="input" min="1" value="1" required />
+          </div>
+          <div class="form-group">
+            <label for="orderStatusInput">Мәртебесі</label>
+            <select id="orderStatusInput" class="input">
+              <option value="Жаңа">Жаңа</option>
+              <option value="Жұмыста">Жұмыста</option>
+              <option value="Аяқталды">Аяқталды</option>
+              <option value="Бас тартылды">Бас тартылды</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="orderAmountInput">Қорытынды сома (₸)</label>
+          <input type="number" id="orderAmountInput" class="input" min="0" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close="orderModal">Бас тарту</button>
+          <button type="submit" class="btn btn-primary">Сақтау</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="clientModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="clientModalTitle">Жаңа клиент</h3>
+        <button class="close-btn" aria-label="Жабу" data-close="clientModal">✕</button>
+      </div>
+      <form id="clientForm">
+        <input type="hidden" id="clientEditId" />
+        <div class="form-group">
+          <label for="clientNameInput">Аты-жөні немесе компания</label>
+          <input type="text" id="clientNameInput" class="input" required placeholder="Мысалы: Арман Серіков" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientTypeInput">Түрі</label>
+            <select id="clientTypeInput" class="input">
+              <option value="Жеке тұлға">Жеке тұлға</option>
+              <option value="Заңды тұлға">Заңды тұлға</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="clientPhoneInput">Телефон</label>
+            <input type="text" id="clientPhoneInput" class="input" required placeholder="+7 701 000 00 00" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="clientAddressInput">Мекенжай</label>
+          <input type="text" id="clientAddressInput" class="input" required placeholder="Алматы қ., ..." />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close="clientModal">Бас тарту</button>
+          <button type="submit" class="btn btn-primary">Сақтау</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="catalogModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Жаңа қызмет / тариф</h3>
+        <button class="close-btn" aria-label="Жабу" data-close="catalogModal">✕</button>
+      </div>
+      <form id="catalogForm">
+        <div class="form-group">
+          <label for="catNameInput">Атауы</label>
+          <input type="text" id="catNameInput" class="input" required placeholder="Мысалы: Mesh Wi-Fi жүйесі" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="catCategoryInput">Санаты</label>
+            <select id="catCategoryInput" class="input">
+              <option value="Интернет">Интернет</option>
+              <option value="Wi-Fi / Жабдық">Wi-Fi / Жабдық</option>
+              <option value="Орнату қызметі">Орнату қызметі</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="catPriceInput">Бағасы (₸)</label>
+            <input type="number" id="catPriceInput" class="input" min="0" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="catUnitInput">Өлшем бірлігі</label>
+          <input type="text" id="catUnitInput" class="input" value="ай" placeholder="ай / бір реттік" />
+        </div>
+        <div class="form-group">
+          <label for="catDescInput">Қысқаша сипаттама</label>
+          <input type="text" id="catDescInput" class="input" placeholder="Жылдамдығы, мүмкіндігі..." />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close="catalogModal">Бас тарту</button>
+          <button type="submit" class="btn btn-primary">Қосу</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
